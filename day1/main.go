@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"strconv"
 )
 
@@ -25,7 +26,7 @@ func main() {
 		ids = append(ids, intId)
 	}
 
-	frequencyIds, err := nFrequentNumbers(ids, 3)
+	frequencyIds, err := nFrequentNumbers(ids, 3, leastFrequent)
 	if err != nil {
 		fmt.Printf("error getting frequency %v\n", err)
 	}
@@ -45,7 +46,15 @@ type nFrequentNode struct {
 	frequency int
 }
 
-func nFrequentNumbers(nums []int, n int) ([]int, error) {
+func mostFrequent(a, b int) bool {
+	return a >= b
+}
+
+func leastFrequent(a, b int) bool {
+	return a <= b
+}
+
+func nFrequentNumbers(nums []int, n int, compareFrequency func(a, b int) bool) ([]int, error) {
 	if n <= 0 {
 		return []int{}, errors.New("n must be positive")
 	}
@@ -57,13 +66,19 @@ func nFrequentNumbers(nums []int, n int) ([]int, error) {
 
 	highestFrequency := []nFrequentNode{}
 	for num, frequency := range frequencyMap {
-		if len(highestFrequency) == 0 {
+		if len(highestFrequency) < n {
 			highestFrequency = append(highestFrequency, nFrequentNode{id: num, frequency: frequency})
+			slices.SortFunc(highestFrequency, func(a, b nFrequentNode) int {
+				if compareFrequency(a.frequency, b.frequency) {
+					return -1
+				}
+				return 1
+			})
+			continue
 		}
 
 		for i, highest := range highestFrequency {
-			fmt.Println(frequency)
-			if frequency > highest.frequency {
+			if compareFrequency(frequency, highest.frequency) {
 				highestFrequency = append(highestFrequency[:i], append([]nFrequentNode{{id: num, frequency: frequency}}, highestFrequency[i:]...)...)
 				break
 			}
