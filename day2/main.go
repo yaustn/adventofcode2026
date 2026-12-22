@@ -21,7 +21,7 @@ func main() {
 		fmt.Println(err)
 		return
 	}
-	instructions := strings.Trim(string(input), " \n")
+	instructions := strings.TrimSpace(string(input))
 	fmt.Println(distance(rearrange(instructions)))
 	/*
 		instructions1 := "roygbv"
@@ -46,13 +46,13 @@ func main() {
 func rearrange(instructions string) string {
 	counts := map[rune]int{}
 	for _, instruction := range instructions {
-		counts[instruction] = counts[instruction] + 1
+		counts[instruction]++
 	}
 
 	sb := strings.Builder{}
-	for _, rune := range []rune{'r', 'v', 'b', 'g', 'y', 'o'} {
-		for range counts[rune] {
-			sb.WriteRune(rune)
+	for _, char := range []rune{'r', 'v', 'b', 'g', 'y', 'o'} {
+		for range counts[char] {
+			sb.WriteRune(char)
 		}
 	}
 
@@ -63,17 +63,9 @@ func distance(instructions string) int {
 	distance := 0
 	current := 0
 	for _, instruction := range instructions {
-		travel := (len(waypoints) + waypoints[instruction] - current) % 6
-		if travel == 0 {
-			travel = 6
-		}
-
-		current = current + travel
-		if current >= 6 {
-			current = current % 6
-		}
-
-		distance = distance + travel
+		travel := (((waypoints[instruction] - current) + 5) % 6) + 1
+		current = waypoints[instruction]
+		distance += travel
 	}
 
 	return distance
