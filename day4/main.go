@@ -67,6 +67,9 @@ func findMinInstruction(instructions string) string {
 	return instructions
 }
 
+// alternative solution:
+// instead of matching chunks, you can use offsets and think of each chunk as a row
+// each column of those rows must match each other, skipping question marks.
 func matches(color1, color2 string) (bool, string) {
 	if len(color2) > len(color1) {
 		return false, color1
